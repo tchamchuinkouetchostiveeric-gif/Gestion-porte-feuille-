@@ -1,3 +1,4 @@
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ArrayList;
@@ -10,6 +11,10 @@ public class Portefeuille {
     private List<Operation> historique;
 
     public Portefeuille(String proprietaire) {
+        if (proprietaire == null || proprietaire.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nom invalide");
+        }
+
         this.proprietaire = proprietaire;
         this.soldes = new HashMap<>();
         this.historique = new ArrayList<>();
@@ -20,12 +25,17 @@ public class Portefeuille {
     }
 
     public boolean deposer(String devise, long montant) {
-
         if (montant <= 0 || !soldes.containsKey(devise)) {
             return false;
         }
 
-        soldes.put(devise, soldes.get(devise) + montant);
+        long soldeActuel = soldes.get(devise);
+
+        if (Long.MAX_VALUE - soldeActuel < montant) {
+            return false;
+        }
+
+        soldes.put(devise, soldeActuel + montant);
 
         historique.add(
             new Operation("DEPOT", devise, montant)
@@ -35,16 +45,17 @@ public class Portefeuille {
     }
 
     public boolean retirer(String devise, long montant) {
-
         if (montant <= 0 || !soldes.containsKey(devise)) {
             return false;
         }
 
-        if (soldes.get(devise) < montant) {
+        long soldeActuel = soldes.get(devise);
+
+        if (montant > soldeActuel) {
             return false;
         }
 
-        soldes.put(devise, soldes.get(devise) - montant);
+        soldes.put(devise, soldeActuel - montant);
 
         historique.add(
             new Operation("RETRAIT", devise, montant)
@@ -54,22 +65,24 @@ public class Portefeuille {
     }
 
     public void afficherSoldes() {
-
         System.out.println("Propriétaire : " + proprietaire);
 
         for (String devise : soldes.keySet()) {
-            System.out.println(
-                devise + " : " + soldes.get(devise)
-            );
+            System.out.println(devise + " : " + soldes.get(devise));
         }
     }
 
     public void afficherHistorique() {
+        System.out.println("=== HISTORIQUE ===");
 
-        System.out.println("=== HISTORIQUE DES OPERATIONS ===");
+        if (historique.isEmpty()) {
+            System.out.println("Aucune opération.");
+            return;
+        }
 
         for (Operation operation : historique) {
             operation.afficher();
         }
     }
 }
+
