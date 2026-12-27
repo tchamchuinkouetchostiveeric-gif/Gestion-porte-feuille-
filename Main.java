@@ -1,34 +1,76 @@
+
+import java.util.Scanner;
+
 public class Main {
 
     public static void main(String[] args) {
 
-        // Création du portefeuille
+        Scanner scanner = new Scanner(System.in);
+
         Portefeuille portefeuille =
                 new Portefeuille("Stive");
 
-        System.out.println("=== MON PORTEFEUILLE ===");
+        int choix;
 
-        // Effectuer des dépôts
-        portefeuille.deposer("FCFA", 50000);
-        portefeuille.deposer("EUR", 100);
-        portefeuille.deposer("USD", 200);
+        do {
+            System.out.println("\n===== GESTION DU PORTEFEUILLE =====");
+            System.out.println("1. Consulter les soldes");
+            System.out.println("2. Effectuer un dépôt");
+            System.out.println("3. Effectuer un retrait");
+            System.out.println("4. Voir l'historique");
+            System.out.println("5. Quitter");
 
-        // Consulter les soldes
-        System.out.println("\n=== SOLDES INITIAUX ===");
-        portefeuille.afficherSoldes();
+            System.out.print("Votre choix : ");
+            choix = scanner.nextInt();
 
-        // Effectuer un retrait
-        System.out.println("\n=== RETRAIT ===");
+            switch (choix) {
 
-        if (portefeuille.retirer("FCFA", 10000)) {
-            System.out.println("Retrait effectué !");
-        } else {
-            System.out.println("Retrait impossible !");
-        }
+                case 1:
+                    portefeuille.afficherSoldes();
+                    break;
 
-        // Consulter les soldes finaux
-        System.out.println("\n=== SOLDES FINAUX ===");
-        portefeuille.afficherSoldes();
+                case 2:
+                    System.out.print("Devise (FCFA, EUR, USD) : ");
+                    String deviseDepot = scanner.next();
 
+                    System.out.print("Montant du dépôt : ");
+                    long depot = scanner.nextLong();
+
+                    if (portefeuille.deposer(deviseDepot, depot)) {
+                        System.out.println("Dépôt réussi !");
+                    } else {
+                        System.out.println("Dépôt impossible !");
+                    }
+                    break;
+
+                case 3:
+                    System.out.print("Devise (FCFA, EUR, USD) : ");
+                    String deviseRetrait = scanner.next();
+
+                    System.out.print("Montant du retrait : ");
+                    long retrait = scanner.nextLong();
+
+                    if (portefeuille.retirer(deviseRetrait, retrait)) {
+                        System.out.println("Retrait réussi !");
+                    } else {
+                        System.out.println("Retrait impossible !");
+                    }
+                    break;
+
+                case 4:
+                    portefeuille.afficherHistorique();
+                    break;
+
+                case 5:
+                    System.out.println("Au revoir !");
+                    break;
+
+                default:
+                    System.out.println("Choix invalide !");
+            }
+
+        } while (choix != 5);
+
+        scanner.close();
     }
 }
